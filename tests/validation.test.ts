@@ -1,6 +1,6 @@
 // Doğrulama kurallarının testleri.
 import { describe, expect, test } from "vitest";
-import { validateEvent, validateRegistration } from "@/lib/validation";
+import { todayDate, validateEvent, validateRegistration } from "@/lib/validation";
 import { validAttendee, validEvent } from "./helpers";
 
 const CAPACITY_ERROR = "Kontenjan 1 veya daha büyük bir tam sayı olmalı.";
@@ -32,6 +32,29 @@ describe("etkinlik doğrulama", () => {
 
   test.each(["", "   ", undefined])("boş başlık reddedilir: %j", (title) => {
     expect(eventErrors({ title })).toEqual(["Başlık boş olamaz."]);
+  });
+
+  describe("geçmiş tarih", () => {
+    const today = "2030-05-20";
+    const PAST_ERROR = "Etkinlik tarihi bugünden önce olamaz.";
+
+    test("bugünden önceki tarih reddedilir", () => {
+      const result = validateEvent({ ...validEvent, date: "2030-05-19" }, today);
+      expect(result).toEqual({ ok: false, reason: "invalid", errors: [PAST_ERROR] });
+    });
+
+    test.each(["2030-05-20", "2030-05-21", "2031-01-01"])("%s kabul edilir", (date) => {
+      expect(validateEvent({ ...validEvent, date }, today)).toMatchObject({ ok: true });
+    });
+
+    test("geçersiz tarihte yalnızca biçim hatası verilir", () => {
+      const result = validateEvent({ ...validEvent, date: "2020-02-30" }, today);
+      expect(result).toMatchObject({ errors: ["Geçerli bir tarih girin."] });
+    });
+  });
+
+  test("todayDate yerel tarihi YYYY-MM-DD biçiminde verir", () => {
+    expect(todayDate(new Date(2030, 0, 5, 23, 59))).toBe("2030-01-05");
   });
 
   test("boş yer reddedilir", () => {
