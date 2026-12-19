@@ -1,4 +1,4 @@
-// Katılımcı tablosu: her satırda check-in butonu veya check-in saati bulunur.
+// Katılımcı listesi: her satırda check-in butonu veya check-in saati bulunur.
 import { checkInAction } from "@/app/actions";
 import { formatTime } from "@/lib/format";
 import type { Registration } from "@/lib/types";
@@ -9,42 +9,52 @@ export function AttendeeList({
   registrations: Registration[];
 }) {
   if (registrations.length === 0) {
-    return <p className="muted">Henüz kayıtlı katılımcı yok.</p>;
+    return (
+      <div className="group empty">
+        <p>Henüz kayıtlı katılımcı yok.</p>
+      </div>
+    );
   }
 
   return (
-    <div className="table-wrapper">
-      <table>
-        <thead>
-          <tr>
-            <th>Ad soyad</th>
-            <th>E-posta</th>
-            <th>Check-in</th>
-          </tr>
-        </thead>
-        <tbody>
-          {registrations.map((registration) => (
-            <tr key={registration.id}>
-              <td>{registration.fullName}</td>
-              <td>{registration.email}</td>
-              <td>
-                <CheckInCell registration={registration} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <ul className="group">
+      {registrations.map((registration) => (
+        <li key={registration.id} className="attendee-row">
+          <span className="row-body">
+            <span className="row-title">{registration.fullName}</span>
+            <span className="row-subtitle">{registration.email}</span>
+          </span>
+          <CheckInCell registration={registration} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
 function CheckInCell({ registration }: { registration: Registration }) {
   const { id, eventId, checkedInAt } = registration;
-  if (checkedInAt) return formatTime(checkedInAt);
+  if (checkedInAt) {
+    return (
+      <span className="checked-in">
+        <svg viewBox="0 0 14 12" width="14" height="12" aria-hidden="true">
+          <path
+            d="m1.5 6.5 3.5 3.5 7.5-8"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+        <span className="visually-hidden">Check-in saati: </span>
+        {formatTime(checkedInAt)}
+      </span>
+    );
+  }
 
   return (
     <form action={checkInAction.bind(null, eventId, id)}>
-      <button className="button">Check-in yap</button>
+      <button className="button-small">Check-in yap</button>
     </form>
   );
 }

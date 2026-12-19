@@ -20,24 +20,42 @@ export default async function EventDetailPage({ params }: Props) {
   return (
     <>
       <h1>{event.title}</h1>
-      <p className="muted">
-        {formatDate(event.date)} · {event.location} · Kontenjan:{" "}
-        {event.capacity}
-      </p>
       {event.description && (
-        <p className="event-description">{event.description}</p>
+        <p className="lead event-description">{event.description}</p>
       )}
-      <SummaryCard summary={summary} />
+      <div className="detail-layout">
+        <div className="detail-side">
+          <dl className="group info-list">
+            <div>
+              <dt>Tarih</dt>
+              <dd>{formatDate(event.date)}</dd>
+            </div>
+            <div>
+              <dt>Yer</dt>
+              <dd>{event.location}</dd>
+            </div>
+            <div>
+              <dt>Kontenjan</dt>
+              <dd>{event.capacity}</dd>
+            </div>
+          </dl>
+          <SummaryCard summary={summary} />
 
-      <h2>Katılımcı kaydı</h2>
-      {summary.available > 0 ? (
-        <RegistrationForm eventId={event.id} />
-      ) : (
-        <p className="notice">Kontenjan doldu</p>
-      )}
+          <section>
+            <h2>Katılımcı kaydı</h2>
+            {summary.available > 0 ? (
+              <RegistrationForm eventId={event.id} />
+            ) : (
+              <p className="group notice">Kontenjan doldu</p>
+            )}
+          </section>
+        </div>
 
-      <h2>Katılımcılar</h2>
-      <AttendeeList registrations={registrations} />
+        <section className="detail-main">
+          <h2>Katılımcılar</h2>
+          <AttendeeList registrations={registrations} />
+        </section>
+      </div>
     </>
   );
 }

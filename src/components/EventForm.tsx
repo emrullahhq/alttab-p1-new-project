@@ -13,39 +13,44 @@ export function EventForm() {
 
   return (
     <form action={formAction} className="form" noValidate>
-      <label>
-        Başlık
-        <input name="title" defaultValue={state.values.title} />
-      </label>
-      <label>
-        Tarih
-        <input name="date" type="date" defaultValue={state.values.date} />
-      </label>
-      <label>
-        Yer
-        <input name="location" defaultValue={state.values.location} />
-      </label>
-      <label>
-        Açıklama (isteğe bağlı)
-        <textarea
-          name="description"
-          rows={4}
-          maxLength={500}
-          defaultValue={state.values.description}
-        />
-      </label>
-      <label>
-        Kontenjan
-        <input
-          name="capacity"
-          type="number"
-          defaultValue={state.values.capacity}
-        />
-      </label>
+      <div className="group">
+        <label className="field">
+          <span>Başlık</span>
+          <input name="title" defaultValue={state.values.title} />
+        </label>
+        <label className="field">
+          <span>Tarih</span>
+          <input name="date" type="date" defaultValue={state.values.date} />
+        </label>
+        <label className="field">
+          <span>Yer</span>
+          <input name="location" defaultValue={state.values.location} />
+        </label>
+        <label className="field">
+          <span>Kontenjan</span>
+          <input
+            name="capacity"
+            type="number"
+            inputMode="numeric"
+            defaultValue={state.values.capacity}
+          />
+        </label>
+      </div>
+      <div className="group">
+        <label className="field field-stacked">
+          <span>Açıklama (isteğe bağlı)</span>
+          <textarea
+            name="description"
+            rows={4}
+            maxLength={500}
+            defaultValue={state.values.description}
+          />
+        </label>
+      </div>
+      <FormErrors errors={state.errors} />
       <button className="button" disabled={isPending}>
         Etkinliği oluştur
       </button>
-      <FormErrors errors={state.errors} />
     </form>
   );
 }

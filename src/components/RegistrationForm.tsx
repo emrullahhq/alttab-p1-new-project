@@ -13,18 +13,29 @@ export function RegistrationForm({ eventId }: { eventId: number }) {
 
   return (
     <form action={formAction} className="form" noValidate>
-      <label>
-        Ad soyad
-        <input name="fullName" defaultValue={state.values.fullName} />
-      </label>
-      <label>
-        E-posta
-        <input name="email" type="email" defaultValue={state.values.email} />
-      </label>
+      <div className="group">
+        <label className="field">
+          <span>Ad soyad</span>
+          <input
+            name="fullName"
+            autoComplete="off"
+            defaultValue={state.values.fullName}
+          />
+        </label>
+        <label className="field">
+          <span>E-posta</span>
+          <input
+            name="email"
+            type="email"
+            autoComplete="off"
+            defaultValue={state.values.email}
+          />
+        </label>
+      </div>
+      <FormErrors errors={state.errors} />
       <button className="button" disabled={isPending}>
         Kaydet
       </button>
-      <FormErrors errors={state.errors} />
     </form>
   );
 }
