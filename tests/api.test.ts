@@ -4,6 +4,7 @@ import { GET as getEvent } from "@/app/api/events/[id]/route";
 import { POST as postRegistration } from "@/app/api/events/[id]/registrations/route";
 import { GET as getEvents, POST as postEvent } from "@/app/api/events/route";
 import { POST as postCheckIn } from "@/app/api/registrations/[id]/check-in/route";
+import { DELETE as deleteRegistration } from "@/app/api/registrations/[id]/route";
 import {
   addAttendee,
   addEvent,
@@ -18,6 +19,10 @@ const URL = "http://localhost/api";
 
 function postRequest(body: string = ""): Request {
   return new Request(URL, { method: "POST", body });
+}
+
+function deleteRequest(): Request {
+  return new Request(URL, { method: "DELETE" });
 }
 
 function context(id: number | string) {
@@ -141,4 +146,48 @@ describe("/api/registrations/[id]/check-in", () => {
     const response = await postCheckIn(postRequest(), context(999));
     expect(response.status).toBe(404);
   });
+});
+
+describe("/api/registrations/[id]", () => {
+  test("DELETE kaydı iptal eder ve silinen kaydı döndürür", async () => {
+    const event = addEvent();
+    const registration = addAttendee(event.id);
+    const response = await deleteRegistration(
+      deleteRequest(),
+      context(registration.id),
+    );
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(registration);
+
+    const detail = await getEvent(new Request(URL), context(event.id));
+    expect(await detail.json()).toMatchObject({
+      registrations: [],
+      summary: { registered: 0, available: 2 },
+    });
+  });
+
+  test("DELETE check-in yapılmış kayıtta 409 döndürür", async () => {
+    const registration = addAttendee(addEvent().id);
+    await postCheckIn(postRequest(), context(registration.id));
+    const response = await deleteRegistration(
+      deleteRequest(),
+      context(registration.id),
+    );
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      errors: ["Check-in yapılmış kayıt iptal edilemez."],
+    });
+  });
+
+  test.each(["999", "abc"])(
+    "DELETE olmayan kayıtta 404 döndürür: %j",
+    async (id) => {
+      const response = await deleteRegistration(deleteRequest(), context(id));
+
+      expect(response.status).toBe(404);
+      expect(await response.json()).toEqual({ errors: ["Kayıt bulunamadı."] });
+    },
+  );
 });

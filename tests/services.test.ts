@@ -1,6 +1,7 @@
-// İş kurallarının testleri: listeleme, kontenjan ve check-in.
+// İş kurallarının testleri: listeleme, kontenjan, check-in ve kayıt iptali.
 import { describe, expect, test } from "vitest";
 import {
+  cancelRegistration,
   checkIn,
   getEventDetail,
   listEvents,
@@ -100,6 +101,40 @@ describe("check-in", () => {
       registered: 2,
       checkedIn: 1,
       available: 3,
+    });
+  });
+});
+
+describe("kayıt iptali", () => {
+  test("iptal edilen kayıt silinir ve kontenjan açılır", () => {
+    const event = addEvent({ capacity: 1 });
+    const registration = addAttendee(event.id);
+
+    expect(unwrap(cancelRegistration(registration.id))).toEqual(registration);
+    expect(unwrap(getEventDetail(event.id))).toMatchObject({
+      registrations: [],
+      summary: { registered: 0, checkedIn: 0, available: 1 },
+    });
+    expect(registerAttendee(event.id, validAttendee).ok).toBe(true);
+  });
+
+  test("check-in yapılmış kayıt iptal edilemez", () => {
+    const event = addEvent();
+    const checkedIn = unwrap(checkIn(addAttendee(event.id).id));
+
+    expect(cancelRegistration(checkedIn.id)).toEqual({
+      ok: false,
+      reason: "conflict",
+      errors: ["Check-in yapılmış kayıt iptal edilemez."],
+    });
+    expect(unwrap(getEventDetail(event.id)).registrations).toEqual([checkedIn]);
+  });
+
+  test("olmayan kayıt iptal edilemez", () => {
+    expect(cancelRegistration(999)).toEqual({
+      ok: false,
+      reason: "not_found",
+      errors: ["Kayıt bulunamadı."],
     });
   });
 });
