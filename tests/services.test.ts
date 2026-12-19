@@ -2,6 +2,7 @@
 import { describe, expect, test } from "vitest";
 import {
   checkIn,
+  createEvent,
   getEventDetail,
   listEvents,
   registerAttendee,
@@ -12,6 +13,7 @@ import {
   unwrap,
   setupTemporaryDatabase,
   validAttendee,
+  validEvent,
 } from "./helpers";
 
 setupTemporaryDatabase();
@@ -36,6 +38,33 @@ describe("etkinlikler", () => {
 
     const counts = listEvents().map((item) => item.registeredCount);
     expect(counts).toEqual([1, 0]);
+  });
+});
+
+describe("etkinlik açıklaması", () => {
+  test("açıklamalı etkinlik açıklamasıyla kaydedilir", () => {
+    const event = unwrap(
+      createEvent({ ...validEvent, description: "Uygulamalı atölye." }),
+    );
+
+    const detail = unwrap(getEventDetail(event.id));
+    expect(detail.event.description).toBe("Uygulamalı atölye.");
+  });
+
+  test("açıklamasız etkinlik boş açıklamayla kaydedilir", () => {
+    const event = addEvent();
+    expect(unwrap(getEventDetail(event.id)).event.description).toBe("");
+  });
+
+  test("uzun açıklamalı etkinlik kaydedilmez", () => {
+    const result = createEvent({ ...validEvent, description: "a".repeat(501) });
+
+    expect(result).toEqual({
+      ok: false,
+      reason: "invalid",
+      errors: ["Açıklama en fazla 500 karakter olabilir."],
+    });
+    expect(listEvents()).toEqual([]);
   });
 });
 
