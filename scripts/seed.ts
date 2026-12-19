@@ -2,6 +2,7 @@
 import { closeDb } from "@/lib/db";
 import { clearAllData } from "@/lib/repository";
 import { checkIn, createEvent, registerAttendee } from "@/lib/services";
+import { todayDate } from "@/lib/validation";
 import type { Result } from "@/lib/types";
 
 const EVENTS = [
@@ -71,8 +72,8 @@ function createAttendee(index: number) {
 
 function dateAfterDays(days: number): string {
   const date = new Date();
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
+  date.setDate(date.getDate() + days);
+  return todayDate(date);
 }
 
 // Örnek veri kurallara uymuyorsa betiği hatayla durdurur.
