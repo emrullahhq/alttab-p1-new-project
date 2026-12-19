@@ -47,13 +47,14 @@ Bir istek şu yolu izler: **sayfa, form veya API → `services.ts` → `reposito
 
 ## API
 
-| Uç nokta                                | Ne yapar                       |
-| --------------------------------------- | ------------------------------ |
-| `GET /api/events`                       | Etkinlikleri listeler          |
-| `POST /api/events`                      | Etkinlik oluşturur             |
-| `GET /api/events/[id]`                  | Etkinlik, katılımcılar ve özet |
-| `POST /api/events/[id]/registrations`   | Katılımcı kaydeder             |
-| `POST /api/registrations/[id]/check-in` | Check-in yapar                 |
+| Uç nokta                                | Ne yapar                             |
+| --------------------------------------- | ------------------------------------ |
+| `GET /api/events`                       | Etkinlikleri listeler                |
+| `POST /api/events`                      | Etkinlik oluşturur                   |
+| `GET /api/events/[id]`                  | Etkinlik, katılımcılar ve özet       |
+| `POST /api/events/[id]/registrations`   | Katılımcı kaydeder                   |
+| `POST /api/registrations/[id]/check-in` | Check-in yapar                       |
+| `DELETE /api/registrations/[id]`        | Check-in yapılmamış kaydı iptal eder |
 
 Hatalar `{ "errors": ["..."] }` biçiminde döner.
 
